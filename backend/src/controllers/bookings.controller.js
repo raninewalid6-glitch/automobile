@@ -109,6 +109,58 @@ export async function createBooking(req, res, next) {
   }
 }
 
+// POST /api/bookings/:id/pay — le client paie sa réservation via Waafi
+export async function payBooking(req, res, next) {
+  try {
+    const bookingId = req.params.id;
+    const { phone, pin } = req.body || {};
+
+    if (!phone || !pin) {
+      return res.status(400).json({ message: "phone et pin sont obligatoires" });
+    }
+    if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+      return res.status(400).json({ message: "Le code PIN doit contenir 4 chiffres" });
+    }
+
+    const { rows: bookingRows } = await query(
+      `SELECT id, user_id, total_amount, status FROM bookings WHERE id = $1`,
+      [bookingId]
+    );
+    const booking = bookingRows[0];
+    if (!booking) {
+      return res.status(404).json({ message: "Réservation introuvable" });
+    }
+    if (booking.user_id !== req.user.id) {
+      return res.status(403).json({ message: "Cette réservation ne vous appartient pas" });
+    }
+
+    const { rows: paidRows } = await query(
+      `SELECT COALESCE(SUM(amount) FILTER (WHERE status = 'PAID'), 0)::int AS paid FROM payments WHERE booking_id = $1`,
+      [bookingId]
+    );
+    const alreadyPaid = paidRows[0].paid;
+    const due = booking.total_amount - alreadyPaid;
+    if (due <= 0) {
+      return res.status(409).json({ message: "Cette réservation est déjà entièrement payée" });
+    }
+
+    await query(
+      `INSERT INTO payments (booking_id, user_id, amount, method, status, provider_ref, note, paid_at)
+       VALUES ($1, $2, $3, 'WAAFI', 'PAID', $4, $5, now())`,
+      [bookingId, req.user.id, due, phone, `Waafi ${phone}`]
+    );
+
+    if (alreadyPaid + due >= booking.total_amount && ["PENDING", "PENDING_PAYMENT"].includes(booking.status)) {
+      await query("UPDATE bookings SET status = 'CONFIRMED' WHERE id = $1", [bookingId]);
+    }
+
+    const { rows: full } = await query(`${BOOKING_SELECT} WHERE b.id = $1`, [bookingId]);
+    res.json({ booking: toBooking(full[0]), paid: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
 // GET /api/bookings/me — les réservations du client connecté
 export async function myBookings(req, res, next) {
   try {

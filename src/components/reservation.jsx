@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { X, CalendarDays, CheckCircle2 } from "lucide-react";
+import { X, CalendarDays, CheckCircle2, Smartphone, Lock } from "lucide-react";
 import { useAuth } from "../context/userContext";
 import { apiFetch } from "../lib/api";
 import { useLang } from "../lib/i18n";
@@ -19,6 +19,8 @@ function Reservation({
     dateDebut: "",
     dateFin: "",
     message: "",
+    waafiPhone: "",
+    waafiPin: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +54,7 @@ function Reservation({
     setError("");
 
     try {
-      const data = await apiFetch("/bookings", {
+      const bookingData = await apiFetch("/bookings", {
         method: "POST",
         token,
         body: {
@@ -61,7 +63,17 @@ function Reservation({
           endDate: reservationForm.dateFin,
         },
       });
-      setConfirmedBooking(data.booking);
+
+      const payData = await apiFetch(`/bookings/${bookingData.booking.id}/pay`, {
+        method: "POST",
+        token,
+        body: {
+          phone: reservationForm.waafiPhone,
+          pin: reservationForm.waafiPin,
+        },
+      });
+
+      setConfirmedBooking({ ...payData.booking, paid: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,7 +85,7 @@ function Reservation({
     setShowReservationModal(false);
     setConfirmedBooking(null);
     setError("");
-    setReservationForm((current) => ({ ...current, dateDebut: "", dateFin: "", message: "" }));
+    setReservationForm((current) => ({ ...current, dateDebut: "", dateFin: "", message: "", waafiPhone: "", waafiPin: "" }));
   };
 
   if (!showReservationModal || !selectedCar) return null;
@@ -88,9 +100,14 @@ function Reservation({
             <CheckCircle2 className="w-9 h-9 text-green-500" />
           </div>
           <h2 className="text-2xl font-bold mb-2">{t("resa.successTitle")}</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-2">
             {t("resa.successText1")} <span className="font-semibold text-gray-900 dark:text-white">{selectedCar.name}</span> {t("resa.successText2")}
           </p>
+          {confirmedBooking.paid && (
+            <p className="inline-flex items-center gap-2 rounded-full bg-green-500/10 border border-green-500/30 px-4 py-1.5 text-sm font-semibold text-green-600 dark:text-green-400 mb-4">
+              <Smartphone className="w-4 h-4" /> {t("resa.paidViaWaafi")}
+            </p>
+          )}
           <div className="bg-gray-100 dark:bg-black/50 rounded-xl p-4 mb-6 text-left space-y-2 text-sm transition-colors duration-300">
             <div className="flex justify-between">
               <span className="text-gray-500 dark:text-gray-400">{t("resa.from")}</span>
@@ -255,6 +272,52 @@ function Reservation({
               </div>
             )}
 
+            {/* Paiement Waafi */}
+            {reservationForm.dateDebut && reservationForm.dateFin && calculateTotalPrice() > 0 && (
+              <div className="rounded-xl border border-green-500/30 bg-green-500/5 dark:bg-green-500/10 p-5 space-y-4 transition-colors duration-300">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-500 rounded-lg flex items-center justify-center shadow-lg shadow-green-600/25">
+                    <Smartphone className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900 dark:text-white">{t("resa.payWithWaafi")}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{t("resa.waafiDesc")}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>{t("resa.waafiPhone")}</label>
+                    <input
+                      type="tel"
+                      value={reservationForm.waafiPhone}
+                      onChange={(e) => setReservationForm({ ...reservationForm, waafiPhone: e.target.value })}
+                      placeholder="+253 77 XX XX XX"
+                      className={inputClass}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>{t("resa.waafiPin")}</label>
+                    <input
+                      type="password"
+                      value={reservationForm.waafiPin}
+                      onChange={(e) => setReservationForm({ ...reservationForm, waafiPin: e.target.value.replace(/\D/g, "") })}
+                      placeholder="••••"
+                      maxLength={4}
+                      className={`${inputClass} text-center text-xl tracking-[0.3em]`}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 px-3 py-2 transition-colors duration-300">
+                  <Lock className="w-4 h-4 text-blue-500 shrink-0" />
+                  <p className="text-xs text-blue-600 dark:text-blue-300">{t("resa.waafiSecure")}</p>
+                </div>
+              </div>
+            )}
+
             {error && (
               <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
                 {error}
@@ -264,9 +327,9 @@ function Reservation({
             <button
               type="submit"
               className="w-full py-4 bg-gradient-to-r from-red-600 to-orange-500 text-white rounded-lg font-semibold text-lg hover:shadow-lg hover:shadow-red-500/50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={!reservationForm.dateDebut || !reservationForm.dateFin || submitting}
+              disabled={!reservationForm.dateDebut || !reservationForm.dateFin || !reservationForm.waafiPhone || reservationForm.waafiPin.length !== 4 || submitting}
             >
-              {submitting ? t("resa.sending") : t("resa.confirm")}
+              {submitting ? t("resa.sending") : `${t("resa.payAndConfirm")} ${calculateTotalPrice().toLocaleString()} FDJ`}
             </button>
           </form>
         </div>
