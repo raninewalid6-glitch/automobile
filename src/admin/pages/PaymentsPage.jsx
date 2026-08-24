@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Banknote, Filter, Plus, RotateCcw, Search, WalletCards, X } from "lucide-react";
+import { ArrowLeft, Banknote, CreditCard, Filter, Plus, RotateCcw, Search, Smartphone, WalletCards, X } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import { paymentMethodLabels, paymentStatusLabels, paymentStatusStyles } from "../lib/paymentOptions";
@@ -20,7 +20,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat("fr-FR", {
 
 const initialFilters = { search: "", method: "all", status: "all" };
 
-const emptyForm = { targetType: "booking", targetId: "", amount: "", method: "WAAFI", providerRef: "", note: "" };
+const emptyForm = { targetType: "booking", targetId: "", amount: "", method: "", providerRef: "", note: "", phoneNumber: "", pin: "" };
 
 const inputClass = "w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-950 px-4 py-3 text-sm text-gray-900 dark:text-white outline-none transition placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:border-red-500/50";
 
@@ -95,14 +95,19 @@ export default function PaymentsPage() {
       setFormError(t("admin.payments.chooseError"));
       return;
     }
+    if (!form.method) {
+      setFormError(t("admin.payments.chooseMethod"));
+      return;
+    }
     setSaving(true);
     setFormError("");
     setSuccessMessage("");
     try {
+      const isMobile = form.method === "WAAFI" || form.method === "DMONEY";
       const body = {
         [form.targetType === "booking" ? "bookingId" : "purchaseId"]: form.targetId,
         method: form.method,
-        providerRef: form.providerRef || undefined,
+        providerRef: isMobile ? form.phoneNumber : (form.providerRef || undefined),
         note: form.note || undefined,
       };
       if (form.amount !== "") body.amount = Number(form.amount);
@@ -193,28 +198,126 @@ export default function PaymentsPage() {
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
             {t("admin.payments.formSub")}
           </p>
-          <form onSubmit={handleCreatePayment} className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <select className={inputClass} value={form.targetType} onChange={(event) => setForm({ ...form, targetType: event.target.value, targetId: "" })}>
-              <option value="booking">{t("admin.payments.targetBooking")}</option>
-              <option value="purchase">{t("admin.payments.targetPurchase")}</option>
-            </select>
-            <select className={`${inputClass} xl:col-span-2`} value={form.targetId} onChange={(event) => setForm({ ...form, targetId: event.target.value })} required>
-              <option value="">{form.targetType === "booking" ? t("admin.payments.chooseBooking") : t("admin.payments.choosePurchase")}</option>
-              {targetOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
-            <input className={inputClass} type="number" min="1" placeholder={t("admin.payments.amountPh")} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
-            <select className={inputClass} value={form.method} onChange={(event) => setForm({ ...form, method: event.target.value })}>
-              {Object.entries(paymentMethodLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-            <input className={inputClass} placeholder={t("admin.payments.refPh")} value={form.providerRef} onChange={(event) => setForm({ ...form, providerRef: event.target.value })} />
-            <input className={`${inputClass} xl:col-span-2`} placeholder={t("admin.payments.notePh")} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-red-600/25 disabled:opacity-60"
-            >
-              {saving ? t("admin.payments.saving") : t("admin.payments.save")}
-            </button>
+          <form onSubmit={handleCreatePayment} className="mt-5 space-y-5">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <select className={inputClass} value={form.targetType} onChange={(event) => setForm({ ...form, targetType: event.target.value, targetId: "" })}>
+                <option value="booking">{t("admin.payments.targetBooking")}</option>
+                <option value="purchase">{t("admin.payments.targetPurchase")}</option>
+              </select>
+              <select className={`${inputClass} xl:col-span-2`} value={form.targetId} onChange={(event) => setForm({ ...form, targetId: event.target.value })} required>
+                <option value="">{form.targetType === "booking" ? t("admin.payments.chooseBooking") : t("admin.payments.choosePurchase")}</option>
+                {targetOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <p className="mb-3 text-sm font-bold text-gray-700 dark:text-gray-300">{t("admin.payments.chooseMethod")}</p>
+
+              {!form.method ? (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {[
+                    { id: "WAAFI", name: "Waafi", icon: Smartphone, color: "from-green-600 to-green-500", desc: t("admin.payments.mobilePayment") },
+                    { id: "DMONEY", name: "D-Money", icon: Smartphone, color: "from-orange-600 to-orange-500", desc: t("admin.payments.mobilePayment") },
+                    { id: "MASTERCARD", name: "MasterCard", icon: CreditCard, color: "from-blue-600 to-blue-500", desc: t("admin.payments.cardPayment") },
+                    { id: "CASH", name: paymentMethodLabels.CASH, icon: Banknote, color: "from-gray-600 to-gray-500", desc: t("admin.payments.cashPayment") },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setForm({ ...form, method: m.id })}
+                      className="flex items-center gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] p-4 text-left transition hover:border-red-500/40 hover:shadow-lg hover:shadow-red-600/10 hover:-translate-y-0.5"
+                    >
+                      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${m.color} shadow-lg`}>
+                        <m.icon className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-gray-900 dark:text-white">{m.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{m.desc}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, method: "", phoneNumber: "", pin: "", providerRef: "" })}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-red-500 hover:text-red-400 transition"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> {t("admin.payments.changeMethod")}
+                  </button>
+
+                  <div className="inline-flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+                    {(form.method === "WAAFI" || form.method === "DMONEY") && <Smartphone className="h-5 w-5 text-green-500" />}
+                    {form.method === "MASTERCARD" && <CreditCard className="h-5 w-5 text-blue-500" />}
+                    {form.method === "CASH" && <Banknote className="h-5 w-5 text-gray-500" />}
+                    <span className="font-bold text-gray-900 dark:text-white">{paymentMethodLabels[form.method]}</span>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {(form.method === "WAAFI" || form.method === "DMONEY") && (
+                      <>
+                        <div>
+                          <label className="mb-1.5 block text-sm font-semibold text-gray-600 dark:text-gray-300">{t("admin.payments.phoneNumber")}</label>
+                          <input
+                            className={inputClass}
+                            type="tel"
+                            placeholder={t("admin.payments.phonePh")}
+                            value={form.phoneNumber}
+                            onChange={(event) => setForm({ ...form, phoneNumber: event.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-sm font-semibold text-gray-600 dark:text-gray-300">{t("admin.payments.pinCode")}</label>
+                          <input
+                            className={`${inputClass} text-center text-xl tracking-[0.3em]`}
+                            type="password"
+                            placeholder="••••"
+                            maxLength={4}
+                            value={form.pin}
+                            onChange={(event) => setForm({ ...form, pin: event.target.value.replace(/\D/g, "") })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-sm font-semibold text-gray-600 dark:text-gray-300">{t("admin.payments.amountPh")}</label>
+                          <input className={inputClass} type="number" min="1" placeholder={t("admin.payments.amountPh")} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+                        </div>
+                        <div className="md:col-span-2 xl:col-span-3">
+                          <div className="rounded-2xl border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-sm text-blue-700 dark:text-blue-300">
+                            {t("admin.payments.pinInfo")}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {form.method === "MASTERCARD" && (
+                      <>
+                        <input className={inputClass} type="number" min="1" placeholder={t("admin.payments.amountPh")} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+                        <input className={inputClass} placeholder={t("admin.payments.refPh")} value={form.providerRef} onChange={(event) => setForm({ ...form, providerRef: event.target.value })} />
+                        <input className={inputClass} placeholder={t("admin.payments.notePh")} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
+                      </>
+                    )}
+
+                    {form.method === "CASH" && (
+                      <>
+                        <input className={inputClass} type="number" min="1" placeholder={t("admin.payments.amountPh")} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+                        <input className={`${inputClass} xl:col-span-2`} placeholder={t("admin.payments.notePh")} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
+                      </>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={saving || ((form.method === "WAAFI" || form.method === "DMONEY") && (!form.phoneNumber || form.pin.length !== 4))}
+                    className="w-full rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-red-600/25 transition hover:scale-[1.01] disabled:opacity-50 disabled:hover:scale-100"
+                  >
+                    {saving ? t("admin.payments.saving") : t("admin.payments.save")}
+                  </button>
+                </div>
+              )}
+            </div>
           </form>
           {formError && (
             <p className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700 dark:text-red-300">
