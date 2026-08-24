@@ -49,7 +49,6 @@ const defaultHeroSlides = [
 export default function Home() {
   const navigate = useNavigate();
   const { t } = useLang();
-  const [activeTab, setActiveTab] = useState("new");
   const [showModal, setShowModal] = useState(false);
   const [selectedCar, setSelectedCar] = useState(null);
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -210,28 +209,6 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="flex gap-2 self-start sm:self-auto">
-              <button
-                onClick={() => setActiveTab("new")}
-                className={`px-4 sm:px-6 py-2 rounded-full font-medium transition text-sm sm:text-base ${
-                  activeTab === "new"
-                    ? "bg-red-600 text-white"
-                    : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-                }`}
-              >
-                {t("collection.new")}
-              </button>
-              <button
-                onClick={() => setActiveTab("used")}
-                className={`px-4 sm:px-6 py-2 rounded-full font-medium transition text-sm sm:text-base ${
-                  activeTab === "used"
-                    ? "bg-red-600 text-white"
-                    : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-                }`}
-              >
-                {t("collection.used")}
-              </button>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
