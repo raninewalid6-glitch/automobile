@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { query } from "../config/db.js";
+import { sendMail, applicationApprovedEmail, applicationRejectedEmail } from "../lib/mailer.js";
 
 // POST /api/seller-applications — public, soumettre une candidature
 export async function submitApplication(req, res, next) {
@@ -126,7 +127,17 @@ export async function reviewApplication(req, res, next) {
 
     if (rows.length === 0) return res.status(404).json({ message: "Candidature introuvable" });
 
-    res.json({ application: rows[0] });
+    const app = rows[0];
+    try {
+      const emailData = status === "APPROVED"
+        ? applicationApprovedEmail(app.full_name)
+        : applicationRejectedEmail(app.full_name, adminNote);
+      await sendMail({ to: app.email, ...emailData });
+    } catch (emailErr) {
+      console.error("Erreur envoi email candidature:", emailErr.message);
+    }
+
+    res.json({ application: app });
   } catch (err) {
     next(err);
   }
