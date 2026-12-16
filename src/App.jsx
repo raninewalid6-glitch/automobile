@@ -1,50 +1,57 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Outlet,
 } from "react-router-dom";
-import Home from "./pages/home";
-import Cars from "./pages/car";
-import Services from "./pages/services";
-import About from "./pages/about";
-import Contact from "./pages/contact";
-import MyReservations from "./pages/myreservations";
-import AdminLayout from "./admin/layout/AdminLayout";
-import AdminLoginPage from "./admin/pages/AdminLoginPage";
-import RequireAdminAuth from "./admin/components/RequireAdminAuth";
-import DashboardPage from "./admin/pages/DashboardPage";
-import CarsPage from "./admin/pages/CarsPage";
-import CarFormPage from "./admin/pages/CarFormPage";
-import CarDetailsPage from "./admin/pages/CarDetailsPage";
-import OwnersPage from "./admin/pages/OwnersPage";
-import OwnerDetailsPage from "./admin/pages/OwnerDetailsPage";
-import BookingsPage from "./admin/pages/BookingsPage";
-import BookingDetailsPage from "./admin/pages/BookingDetailsPage";
-import PurchasesPage from "./admin/pages/PurchasesPage";
-import PurchaseDetailsPage from "./admin/pages/PurchaseDetailsPage";
-import PaymentsPage from "./admin/pages/PaymentsPage";
-import ReceiptsPage from "./admin/pages/ReceiptsPage";
-import SettingsPage from "./admin/pages/SettingsPage";
-import SellerApplicationsPage from "./admin/pages/SellerApplicationsPage";
-import BecomeSeller from "./pages/become-seller";
 import Navbar from "./components/navbar";
 import Connexion from "./components/login";
 import { LanguageProvider } from "./lib/i18n";
-import { SellerAuthProvider, useSellerAuth } from "./seller/context/SellerAuthContext";
-import SellerLoginPage from "./seller/pages/SellerLoginPage";
-import SellerLayout from "./seller/layout/SellerLayout";
-import SellerDashboard from "./seller/pages/SellerDashboard";
-import SellerCarsPage from "./seller/pages/SellerCarsPage";
-import SellerCarForm from "./seller/pages/SellerCarForm";
 
-function RequireSellerAuth({ children }) {
-  const { isSellerAuthenticated } = useSellerAuth();
-  if (!isSellerAuthenticated) {
-    return <SellerLoginPage />;
-  }
-  return children;
+const Home = lazy(() => import("./pages/home"));
+const Cars = lazy(() => import("./pages/car"));
+const Services = lazy(() => import("./pages/services"));
+const About = lazy(() => import("./pages/about"));
+const Contact = lazy(() => import("./pages/contact"));
+const MyReservations = lazy(() => import("./pages/myreservations"));
+const BecomeSeller = lazy(() => import("./pages/become-seller"));
+
+const AdminLoginPage = lazy(() => import("./admin/pages/AdminLoginPage"));
+const AdminLayout = lazy(() => import("./admin/layout/AdminLayout"));
+const RequireAdminAuth = lazy(() => import("./admin/components/RequireAdminAuth"));
+const DashboardPage = lazy(() => import("./admin/pages/DashboardPage"));
+const CarsPage = lazy(() => import("./admin/pages/CarsPage"));
+const CarFormPage = lazy(() => import("./admin/pages/CarFormPage"));
+const CarDetailsPage = lazy(() => import("./admin/pages/CarDetailsPage"));
+const OwnersPage = lazy(() => import("./admin/pages/OwnersPage"));
+const OwnerDetailsPage = lazy(() => import("./admin/pages/OwnerDetailsPage"));
+const BookingsPage = lazy(() => import("./admin/pages/BookingsPage"));
+const BookingDetailsPage = lazy(() => import("./admin/pages/BookingDetailsPage"));
+const PurchasesPage = lazy(() => import("./admin/pages/PurchasesPage"));
+const PurchaseDetailsPage = lazy(() => import("./admin/pages/PurchaseDetailsPage"));
+const PaymentsPage = lazy(() => import("./admin/pages/PaymentsPage"));
+const ReceiptsPage = lazy(() => import("./admin/pages/ReceiptsPage"));
+const SettingsPage = lazy(() => import("./admin/pages/SettingsPage"));
+const SellerApplicationsPage = lazy(() => import("./admin/pages/SellerApplicationsPage"));
+
+const SellerLoginPage = lazy(() => import("./seller/pages/SellerLoginPage"));
+const SellerLayout = lazy(() => import("./seller/layout/SellerLayout"));
+const SellerDashboard = lazy(() => import("./seller/pages/SellerDashboard"));
+const SellerCarsPage = lazy(() => import("./seller/pages/SellerCarsPage"));
+const SellerCarForm = lazy(() => import("./seller/pages/SellerCarForm"));
+const RequireSellerAuth = lazy(() => import("./seller/components/RequireSellerAuth"));
+
+const LazySellerAuthProvider = lazy(() =>
+  import("./seller/context/SellerAuthContext").then((m) => ({ default: m.SellerAuthProvider }))
+);
+
+function Loading() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="w-10 h-10 border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
 }
 
 function PublicLayout() {
@@ -55,7 +62,6 @@ function PublicLayout() {
     <div className="min-h-screen bg-black text-white">
       <Navbar setShowLoginModal={setShowLoginModal} />
       <Outlet />
-      {/* ✅ Modal Connexion accessible sur toutes les pages publiques */}
       <Connexion
         showLoginModal={showLoginModal}
         setShowLoginModal={setShowLoginModal}
@@ -69,6 +75,7 @@ function App() {
   return (
     <LanguageProvider>
     <Router>
+      <Suspense fallback={<Loading />}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
@@ -79,17 +86,18 @@ function App() {
           <Route path="/mes-reservations" element={<MyReservations />} />
           <Route path="/devenir-vendeur" element={<BecomeSeller />} />
         </Route>
-        {/* Route /login supprimée — remplacée par le modal */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/seller/login" element={<SellerAuthProvider><SellerLoginPage /></SellerAuthProvider>} />
+        <Route path="/seller/login" element={
+          <LazySellerAuthProvider><SellerLoginPage /></LazySellerAuthProvider>
+        } />
         <Route
           path="/seller"
           element={
-            <SellerAuthProvider>
+            <LazySellerAuthProvider>
               <RequireSellerAuth>
                 <SellerLayout />
               </RequireSellerAuth>
-            </SellerAuthProvider>
+            </LazySellerAuthProvider>
           }
         >
           <Route index element={<SellerDashboard />} />
@@ -122,6 +130,7 @@ function App() {
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
+      </Suspense>
     </Router>
     </LanguageProvider>
   );
