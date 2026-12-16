@@ -1,26 +1,38 @@
-import nodemailer from "nodemailer";
+import { createTransport } from "nodemailer";
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: parseInt(process.env.SMTP_PORT || "587"),
-  secure: process.env.SMTP_SECURE === "true",
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+let transporter = null;
+
+function getTransporter() {
+  if (transporter) return transporter;
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
+  transporter = createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: parseInt(process.env.SMTP_PORT || "587"),
+    secure: process.env.SMTP_SECURE === "true",
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+  console.log("SMTP transporter créé pour", process.env.SMTP_USER);
+  return transporter;
+}
 
 async function sendMail({ to, subject, html }) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.warn("SMTP non configuré — email non envoyé à", to);
+  const t = getTransporter();
+  if (!t) {
+    console.warn("SMTP non configuré (SMTP_USER/SMTP_PASS manquants) — email non envoyé à", to);
     return null;
   }
-  return transporter.sendMail({
+  console.log("Envoi email à", to, "—", subject);
+  const result = await t.sendMail({
     from: `"DjibDrive" <${process.env.SMTP_USER}>`,
     to,
     subject,
     html,
   });
+  console.log("Email envoyé à", to, "— messageId:", result.messageId);
+  return result;
 }
 
 function applicationApprovedEmail(name) {

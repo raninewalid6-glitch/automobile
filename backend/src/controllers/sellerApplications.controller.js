@@ -134,7 +134,7 @@ export async function reviewApplication(req, res, next) {
         : applicationRejectedEmail(app.full_name, adminNote);
       await sendMail({ to: app.email, ...emailData });
     } catch (emailErr) {
-      console.error("Erreur envoi email candidature:", emailErr.message);
+      console.error("Erreur envoi email candidature:", emailErr.message, emailErr.stack);
     }
 
     res.json({ application: app });
