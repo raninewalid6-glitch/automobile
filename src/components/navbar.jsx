@@ -17,6 +17,7 @@ function Navbar({ setShowLoginModal }) {
     { to: "/services", label: t("nav.services") },
     { to: "/about", label: t("nav.about") },
     { to: "/contact", label: t("nav.contact") },
+    { to: "/devenir-vendeur", label: t("nav.becomeSeller") },
   ];
 
   // Retourne les classes selon si le lien est actif ou non
