@@ -17,6 +17,10 @@ import {
   Zap,
   Award,
   Users,
+  Check,
+  Crown,
+  Building2,
+  Megaphone,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import CarDetailsModal from "../components/detailsmodal";
@@ -327,6 +331,145 @@ export default function Home() {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section className="py-12 sm:py-20 px-4 sm:px-6 animate-on-scroll">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-10 sm:mb-16">
+            <h2 className="text-2xl sm:text-4xl font-bold mb-4">{t("pricing.title")}</h2>
+            <p className="text-gray-500 dark:text-gray-400 text-base sm:text-lg">
+              {t("pricing.subtitle")}
+            </p>
+            <div className="inline-block mt-4 px-4 py-2 bg-green-500/10 border border-green-500/30 rounded-full">
+              <span className="text-green-600 dark:text-green-400 text-sm font-medium">
+                🎁 {t("pricing.trial")}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            {/* Basic */}
+            <div className="car-card bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 flex flex-col">
+              <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4">
+                <Car className="w-6 h-6 text-blue-500" />
+              </div>
+              <h3 className="text-xl font-bold mb-1">{t("pricing.basic")}</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{t("pricing.basicDesc")}</p>
+              <div className="mb-6">
+                <span className="text-3xl font-bold">15 000</span>
+                <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">{t("pricing.fdj")}{t("pricing.perMonth")}</span>
+              </div>
+              <ul className="space-y-3 mb-6 flex-1">
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.basicF1")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.basicF2")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.basicF3")}</li>
+              </ul>
+              <button className="w-full py-3 border border-gray-300 dark:border-gray-600 rounded-full font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition text-sm">
+                {t("pricing.subscribe")}
+              </button>
+            </div>
+
+            {/* Standard — Popular */}
+            <div className="car-card relative bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border-2 border-red-500 flex flex-col ring-2 ring-red-500/20">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-bold rounded-full">
+                {t("pricing.popular")}
+              </div>
+              <div className="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center mb-4">
+                <Star className="w-6 h-6 text-red-500" />
+              </div>
+              <h3 className="text-xl font-bold mb-1">{t("pricing.standard")}</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{t("pricing.standardDesc")}</p>
+              <div className="mb-6">
+                <span className="text-3xl font-bold">20 000</span>
+                <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">{t("pricing.fdj")}{t("pricing.perMonth")}</span>
+              </div>
+              <ul className="space-y-3 mb-6 flex-1">
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.standardF1")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.standardF2")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.standardF3")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.standardF4")}</li>
+              </ul>
+              <button className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-500 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-red-500/30 transition text-sm">
+                {t("pricing.subscribe")}
+              </button>
+            </div>
+
+            {/* Premium */}
+            <div className="car-card bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 flex flex-col">
+              <div className="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center mb-4">
+                <Crown className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="text-xl font-bold mb-1">{t("pricing.premium")}</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{t("pricing.premiumDesc")}</p>
+              <div className="mb-6">
+                <span className="text-3xl font-bold">25 000</span>
+                <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">{t("pricing.fdj")}{t("pricing.perMonth")}</span>
+              </div>
+              <ul className="space-y-3 mb-6 flex-1">
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.premiumF1")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.premiumF2")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.premiumF3")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.premiumF4")}</li>
+              </ul>
+              <button className="w-full py-3 border border-gray-300 dark:border-gray-600 rounded-full font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition text-sm">
+                {t("pricing.subscribe")}
+              </button>
+            </div>
+
+            {/* Entreprise */}
+            <div className="car-card bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 flex flex-col">
+              <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-4">
+                <Building2 className="w-6 h-6 text-purple-500" />
+              </div>
+              <h3 className="text-xl font-bold mb-1">{t("pricing.enterprise")}</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{t("pricing.enterpriseDesc")}</p>
+              <div className="mb-6">
+                <span className="text-3xl font-bold">80 000</span>
+                <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">{t("pricing.fdj")}{t("pricing.perMonth")}</span>
+              </div>
+              <ul className="space-y-3 mb-6 flex-1">
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.enterpriseF1")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.enterpriseF2")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.enterpriseF3")}</li>
+                <li className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />{t("pricing.enterpriseF4")}</li>
+              </ul>
+              <button className="w-full py-3 border border-gray-300 dark:border-gray-600 rounded-full font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition text-sm">
+                {t("pricing.contact")}
+              </button>
+            </div>
+          </div>
+
+          {/* Annonce unitaire */}
+          <div className="max-w-2xl mx-auto">
+            <div className="car-card bg-gray-50 dark:bg-gradient-to-r dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-center gap-6">
+              <div className="flex-1 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-3 mb-2">
+                  <div className="w-10 h-10 bg-green-500/10 rounded-xl flex items-center justify-center">
+                    <Megaphone className="w-5 h-5 text-green-500" />
+                  </div>
+                  <h3 className="text-xl font-bold">{t("pricing.ad")}</h3>
+                </div>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mb-3">{t("pricing.adDesc")}</p>
+                <div className="flex items-center justify-center sm:justify-start gap-4 text-sm text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-1"><Check className="w-4 h-4 text-green-500" />{t("pricing.adF1")}</span>
+                  <span className="flex items-center gap-1"><Check className="w-4 h-4 text-green-500" />{t("pricing.adF2")}</span>
+                  <span className="flex items-center gap-1"><Check className="w-4 h-4 text-green-500" />{t("pricing.adF3")}</span>
+                </div>
+              </div>
+              <div className="text-center shrink-0">
+                <div className="mb-3">
+                  <span className="text-3xl font-bold">2 000</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">{t("pricing.fdj")}</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-xs block">{t("pricing.perAd")}</span>
+                </div>
+                <button className="px-6 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full font-semibold text-sm hover:shadow-lg hover:shadow-green-500/30 transition">
+                  {t("pricing.publish")}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
