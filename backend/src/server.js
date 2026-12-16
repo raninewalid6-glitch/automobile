@@ -16,6 +16,7 @@ import adminReceiptsRoutes from "./routes/adminReceipts.routes.js";
 import adminUploadsRoutes from "./routes/adminUploads.routes.js";
 import sellerApplicationsRoutes from "./routes/sellerApplications.routes.js";
 import adminSellerApplicationsRoutes from "./routes/adminSellerApplications.routes.js";
+import sellerRoutes from "./routes/sellerCars.routes.js";
 import { serveImage } from "./controllers/uploads.controller.js";
 import { query } from "./config/db.js";
 
@@ -100,6 +101,7 @@ app.use("/api/admin/receipts", adminReceiptsRoutes);
 app.use("/api/admin/uploads", adminUploadsRoutes);
 app.use("/api/seller-applications", sellerApplicationsRoutes);
 app.use("/api/admin/seller-applications", adminSellerApplicationsRoutes);
+app.use("/api/seller", sellerRoutes);
 app.get("/api/images/:id", serveImage);
 
 // Test email (temporaire — à supprimer après)

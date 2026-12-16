@@ -32,6 +32,20 @@ import BecomeSeller from "./pages/become-seller";
 import Navbar from "./components/navbar";
 import Connexion from "./components/login";
 import { LanguageProvider } from "./lib/i18n";
+import { SellerAuthProvider, useSellerAuth } from "./seller/context/SellerAuthContext";
+import SellerLoginPage from "./seller/pages/SellerLoginPage";
+import SellerLayout from "./seller/layout/SellerLayout";
+import SellerDashboard from "./seller/pages/SellerDashboard";
+import SellerCarsPage from "./seller/pages/SellerCarsPage";
+import SellerCarForm from "./seller/pages/SellerCarForm";
+
+function RequireSellerAuth({ children }) {
+  const { isSellerAuthenticated } = useSellerAuth();
+  if (!isSellerAuthenticated) {
+    return <SellerLoginPage />;
+  }
+  return children;
+}
 
 function PublicLayout() {
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -67,6 +81,22 @@ function App() {
         </Route>
         {/* Route /login supprimée — remplacée par le modal */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/seller/login" element={<SellerAuthProvider><SellerLoginPage /></SellerAuthProvider>} />
+        <Route
+          path="/seller"
+          element={
+            <SellerAuthProvider>
+              <RequireSellerAuth>
+                <SellerLayout />
+              </RequireSellerAuth>
+            </SellerAuthProvider>
+          }
+        >
+          <Route index element={<SellerDashboard />} />
+          <Route path="cars" element={<SellerCarsPage />} />
+          <Route path="cars/new" element={<SellerCarForm />} />
+          <Route path="cars/:id/edit" element={<SellerCarForm />} />
+        </Route>
         <Route
           path="/admin"
           element={
