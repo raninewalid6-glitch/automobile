@@ -14,6 +14,8 @@ import adminPurchasesRoutes from "./routes/adminPurchases.routes.js";
 import adminPaymentsRoutes from "./routes/adminPayments.routes.js";
 import adminReceiptsRoutes from "./routes/adminReceipts.routes.js";
 import adminUploadsRoutes from "./routes/adminUploads.routes.js";
+import sellerApplicationsRoutes from "./routes/sellerApplications.routes.js";
+import adminSellerApplicationsRoutes from "./routes/adminSellerApplications.routes.js";
 import { serveImage } from "./controllers/uploads.controller.js";
 import { query } from "./config/db.js";
 
@@ -29,6 +31,28 @@ query(`CREATE TABLE IF NOT EXISTS images (
   mime_type text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 )`).catch((err) => console.error("Migration table images :", err.message));
+
+query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'application_status') THEN CREATE TYPE application_status AS ENUM ('PENDING','APPROVED','REJECTED'); END IF; END $$`).catch(() => {});
+query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'seller_plan') THEN CREATE TYPE seller_plan AS ENUM ('BASIC','STANDARD','PREMIUM','ENTERPRISE'); END IF; END $$`).catch(() => {});
+query(`CREATE TABLE IF NOT EXISTS seller_applications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name text NOT NULL,
+  email text NOT NULL,
+  phone text NOT NULL,
+  business_name text NOT NULL,
+  business_type text NOT NULL,
+  city text,
+  address text,
+  description text,
+  plan seller_plan NOT NULL DEFAULT 'BASIC',
+  status application_status NOT NULL DEFAULT 'PENDING',
+  admin_note text,
+  reviewed_at timestamptz,
+  user_id uuid REFERENCES users(id),
+  paid boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+)`).catch((err) => console.error("Migration table seller_applications :", err.message));
 
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
   .split(",")
@@ -74,6 +98,8 @@ app.use("/api/admin/purchases", adminPurchasesRoutes);
 app.use("/api/admin/payments", adminPaymentsRoutes);
 app.use("/api/admin/receipts", adminReceiptsRoutes);
 app.use("/api/admin/uploads", adminUploadsRoutes);
+app.use("/api/seller-applications", sellerApplicationsRoutes);
+app.use("/api/admin/seller-applications", adminSellerApplicationsRoutes);
 app.get("/api/images/:id", serveImage);
 
 // 404 JSON pour les routes inconnues de l'API

@@ -211,6 +211,36 @@ CREATE TABLE IF NOT EXISTS images (
 );
 
 -- ------------------------------------------------------------
+-- SELLER APPLICATIONS (candidatures vendeur)
+-- ------------------------------------------------------------
+CREATE TYPE application_status AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+CREATE TYPE seller_plan AS ENUM ('BASIC', 'STANDARD', 'PREMIUM', 'ENTERPRISE');
+
+CREATE TABLE seller_applications (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name       text NOT NULL,
+  email           text NOT NULL,
+  phone           text NOT NULL,
+  business_name   text NOT NULL,
+  business_type   text NOT NULL,
+  city            text,
+  address         text,
+  description     text,
+  plan            seller_plan NOT NULL DEFAULT 'BASIC',
+  status          application_status NOT NULL DEFAULT 'PENDING',
+  admin_note      text,
+  reviewed_at     timestamptz,
+  user_id         uuid REFERENCES users (id),
+  paid            boolean NOT NULL DEFAULT false,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER seller_applications_updated_at
+  BEFORE UPDATE ON seller_applications
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- ------------------------------------------------------------
 -- RECEIPTS (reçus PDF — 0..1 par réservation ou achat)
 -- ------------------------------------------------------------
 CREATE TABLE receipts (

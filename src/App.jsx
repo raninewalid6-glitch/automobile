@@ -27,6 +27,8 @@ import PurchaseDetailsPage from "./admin/pages/PurchaseDetailsPage";
 import PaymentsPage from "./admin/pages/PaymentsPage";
 import ReceiptsPage from "./admin/pages/ReceiptsPage";
 import SettingsPage from "./admin/pages/SettingsPage";
+import SellerApplicationsPage from "./admin/pages/SellerApplicationsPage";
+import BecomeSeller from "./pages/become-seller";
 import Navbar from "./components/navbar";
 import Connexion from "./components/login";
 import { LanguageProvider } from "./lib/i18n";
@@ -61,6 +63,7 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/mes-reservations" element={<MyReservations />} />
+          <Route path="/devenir-vendeur" element={<BecomeSeller />} />
         </Route>
         {/* Route /login supprimée — remplacée par le modal */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -85,6 +88,7 @@ function App() {
           <Route path="purchases/:id" element={<PurchaseDetailsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="receipts" element={<ReceiptsPage />} />
+          <Route path="seller-applications" element={<SellerApplicationsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>

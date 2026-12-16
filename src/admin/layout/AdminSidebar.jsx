@@ -9,6 +9,7 @@ import {
   ReceiptText,
   Settings,
   ShoppingCart,
+  Store,
   UserRoundCheck,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const navigation = [
   { key: "admin.nav.purchases", href: "/admin/purchases", icon: ShoppingCart },
   { key: "admin.nav.payments", href: "/admin/payments", icon: CreditCard },
   { key: "admin.nav.receipts", href: "/admin/receipts", icon: ReceiptText },
+  { key: "admin.nav.sellers", href: "/admin/seller-applications", icon: Store },
   { key: "admin.nav.settings", href: "/admin/settings", icon: Settings },
 ];
 
