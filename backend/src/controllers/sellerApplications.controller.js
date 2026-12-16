@@ -70,11 +70,16 @@ export async function subscribeAndPay(req, res, next) {
     const existingUser = await query("SELECT id FROM users WHERE email = $1", [app.email]);
     let userId;
 
+    const tempPassword = "Djib" + Math.random().toString(36).slice(2, 8);
+    let isNewAccount = false;
+
     if (existingUser.rowCount > 0) {
       userId = existingUser.rows[0].id;
-      await query("UPDATE users SET role = 'OWNER' WHERE id = $1", [userId]);
+      const passwordHash = await bcrypt.hash(tempPassword, 10);
+      await query("UPDATE users SET role = 'OWNER', password_hash = $1 WHERE id = $2", [passwordHash, userId]);
     } else {
-      const passwordHash = await bcrypt.hash(pin + "djib", 10);
+      isNewAccount = true;
+      const passwordHash = await bcrypt.hash(tempPassword, 10);
       const { rows: newUser } = await query(
         `INSERT INTO users (full_name, email, password_hash, phone, city, address, role)
          VALUES ($1, $2, $3, $4, $5, $6, 'OWNER')
@@ -93,6 +98,7 @@ export async function subscribeAndPay(req, res, next) {
       success: true,
       message: "Paiement effectué ! Votre compte vendeur est créé.",
       email: app.email,
+      tempPassword,
     });
   } catch (err) {
     next(err);

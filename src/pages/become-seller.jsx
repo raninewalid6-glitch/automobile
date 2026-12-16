@@ -102,15 +102,18 @@ export default function BecomeSeller() {
     }
   }
 
+  const [sellerCredentials, setSellerCredentials] = useState(null);
+
   async function handlePayment() {
     if (!selectedPlan) return;
     setError("");
     setLoading(true);
     try {
-      await apiFetch(`/seller-applications/${applicationId}/subscribe`, {
+      const data = await apiFetch(`/seller-applications/${applicationId}/subscribe`, {
         method: "POST",
         body: { plan: selectedPlan, phone: waafiPhone, pin: waafiPin },
       });
+      setSellerCredentials({ email: data.email, password: data.tempPassword });
       setStep("success");
     } catch (err) {
       setError(err.message);
@@ -365,9 +368,28 @@ export default function BecomeSeller() {
               </div>
               <h2 className="text-2xl font-bold mb-3">{t("seller.successTitle")}</h2>
               <p className="text-gray-500 dark:text-gray-400 mb-4">{t("seller.successText")}</p>
-              <p className="text-sm bg-green-500/10 border border-green-500/30 rounded-xl p-4 inline-block text-green-600 dark:text-green-400">
-                {t("seller.successLogin")}
-              </p>
+
+              {sellerCredentials && (
+                <div className="max-w-md mx-auto bg-green-500/5 border border-green-500/30 rounded-2xl p-6 mb-6 text-left space-y-3">
+                  <h3 className="font-bold text-green-600 dark:text-green-400 text-center mb-4">Vos identifiants de connexion</h3>
+                  <div className="flex items-center justify-between bg-white dark:bg-black/50 rounded-xl px-4 py-3">
+                    <span className="text-sm text-gray-500">Email</span>
+                    <span className="font-mono font-bold text-sm">{sellerCredentials.email}</span>
+                  </div>
+                  <div className="flex items-center justify-between bg-white dark:bg-black/50 rounded-xl px-4 py-3">
+                    <span className="text-sm text-gray-500">Mot de passe</span>
+                    <span className="font-mono font-bold text-sm text-green-600">{sellerCredentials.password}</span>
+                  </div>
+                  <p className="text-xs text-center text-orange-500 mt-2">Notez bien votre mot de passe, il ne sera plus affiché.</p>
+                </div>
+              )}
+
+              <a href="/seller"
+                className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-green-500/30 transition text-lg">
+                <Store className="w-5 h-5" />
+                Accéder à mon espace vendeur
+                <ChevronRight className="w-5 h-5" />
+              </a>
             </div>
           )}
         </div>
