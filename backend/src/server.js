@@ -102,6 +102,23 @@ app.use("/api/seller-applications", sellerApplicationsRoutes);
 app.use("/api/admin/seller-applications", adminSellerApplicationsRoutes);
 app.get("/api/images/:id", serveImage);
 
+// Test email (temporaire — à supprimer après)
+import { sendMail } from "./lib/mailer.js";
+app.get("/api/test-email", async (req, res) => {
+  const to = req.query.to;
+  if (!to) return res.json({ error: "?to=email@example.com requis" });
+  try {
+    const result = await sendMail({
+      to,
+      subject: "Test DjibDrive — Email fonctionne !",
+      html: "<h2>Bravo !</h2><p>Le système d'email DjibDrive fonctionne correctement.</p>",
+    });
+    res.json({ success: true, messageId: result?.messageId || null, smtpUser: process.env.SMTP_USER ? "configuré" : "MANQUANT", smtpPass: process.env.SMTP_PASS ? "configuré" : "MANQUANT" });
+  } catch (err) {
+    res.json({ success: false, error: err.message, smtpUser: process.env.SMTP_USER ? "configuré" : "MANQUANT", smtpPass: process.env.SMTP_PASS ? "configuré" : "MANQUANT" });
+  }
+});
+
 // 404 JSON pour les routes inconnues de l'API
 app.use("/api", (_req, res) => {
   res.status(404).json({ message: "Route introuvable" });
